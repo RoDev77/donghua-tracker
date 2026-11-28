@@ -12,7 +12,8 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
-  const q = String(new URL(req.url, 'https://dh.rstudiolab.tech').searchParams.get('q') || '').trim().toLowerCase();
+  const q = String(new URL(req.url, 'https://dh.rstudiolab.tech').searchParams.get('q') || '')
+    .trim().replace(/^@/, '').toLowerCase();
   try {
     const snap = await db.collection('users').get();
     let users = snap.docs.map(doc => ({

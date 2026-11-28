@@ -54,7 +54,11 @@ module.exports = async function handler(req, res) {
     try {
       const admin = require('firebase-admin/app');
       const firestore = require('firebase-admin/firestore');
-      if (!admin.getApps().length) admin.initializeApp();
+      if (!admin.getApps().length) {
+        const sa = process.env.FIREBASE_SERVICE_ACCOUNT;
+        if (sa) admin.initializeApp({ credential: admin.cert(JSON.parse(sa)) });
+        else admin.initializeApp();
+      }
       await firestore.getFirestore().collection('users').doc(String(user.id)).set({
         username: user.username || '',
         globalName: user.global_name || user.username || '',
@@ -62,7 +66,7 @@ module.exports = async function handler(req, res) {
         updatedAt: firestore.FieldValue.serverTimestamp()
       }, { merge: true });
     } catch (e) {
-      // Profil publik gagal disimpan tidak menggagalkan login.
+      console.error('Gagal simpan profil publik:', e && e.message ? e.message : e);
     }
 
     setCookie(res, 'dh_session', sign(payload), 7 * 24 * 60 * 60);

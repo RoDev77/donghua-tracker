@@ -1252,6 +1252,9 @@
     } catch (e) {
       discordUser = null;
     }
+    if (discordUser) {
+      fetch('/api/profile-sync', { method: 'POST' }).catch(() => {});
+    }
     applyGate();
     const err = new URLSearchParams(location.search).get('login_error');
     if (err) $('gateNote').textContent = 'Gagal login: ' + err.replace(/_/g, ' ');

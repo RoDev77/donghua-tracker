@@ -46,10 +46,11 @@ const db = getFirestore();
     const judul = m[1].replace(/\\'/g, "'");
     const rel = fileMap.get(norm(judul));
     if (!rel) continue;
+    const safeRel = rel.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     if (/cover:/.test(lines[i])) {
-      lines[i] = lines[i].replace(/cover: '[^']*'/, `cover: '${rel}'`);
+      lines[i] = lines[i].replace(/cover: '[^']*'/, `cover: '${safeRel}'`);
     } else {
-      lines[i] = lines[i].replace(`judul: '${m[1]}',`, `judul: '${m[1]}', cover: '${rel}',`);
+      lines[i] = lines[i].replace(`judul: '${m[1]}',`, `judul: '${m[1]}', cover: '${safeRel}',`);
     }
     patched++;
   }

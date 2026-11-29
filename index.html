@@ -428,6 +428,19 @@
   .confirm-body p { color: var(--muted); font-size: 13px; margin: 0; }
   .confirm .modal-foot { justify-content: center; border: 0; padding-top: 18px; }
 
+  /* DevTools guard */
+  .devtools-warning { display: none; position: fixed; inset: 0; z-index: 9999; place-items: center; background: rgba(4,8,16,.94); backdrop-filter: blur(10px); }
+  .devtools-card { width: min(400px, 90%); text-align: center; padding: 34px 28px; border: 1px solid var(--border); border-radius: 22px; background: var(--panel); box-shadow: var(--shadow); }
+  .devtools-icon { font-size: 44px; margin-bottom: 12px; }
+  .devtools-card h2 { margin: 0 0 8px; font-size: 20px; }
+  .devtools-card p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 20px; }
+  body.devtools-blocked .wrap > header,
+  body.devtools-blocked .wrap > #appBody,
+  body.devtools-blocked .wrap > footer,
+  body.devtools-blocked .wrap > .login-gate,
+  body.devtools-blocked .wrap > .activity-log { filter: blur(10px); pointer-events: none; opacity: .35; }
+  body.devtools-blocked .devtools-warning { display: grid; }
+
   /* Toast */
   #toast {
     position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(24px);
@@ -966,6 +979,15 @@
 
 <div id="toast"></div>
 
+<div class="devtools-warning" id="devtoolsWarning">
+  <div class="devtools-card">
+    <div class="devtools-icon">🔒</div>
+    <h2>DevTools tidak diizinkan</h2>
+    <p>Jurnal ini bersifat privat. Silakan tutuh Console/F12 lalu muat ulang halaman.</p>
+    <button class="btn btn-primary" onclick="location.reload()">Muat ulang</button>
+  </div>
+</div>
+
 <script>
   const STORAGE_KEY = 'donghua-tracker-v6';
   let data = [];
@@ -1041,6 +1063,29 @@
   ];
 
   const $ = id => document.getElementById(id);
+
+  // Proteksi DevTools: blokir shortcut & context menu, dan tutup konten saat DevTools terbuka.
+  (function guardDevTools() {
+    const block = (e) => {
+      const key = String(e.key || '').toUpperCase();
+      if (key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(key)) ||
+          (e.ctrlKey && key === 'U')) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    };
+    document.addEventListener('keydown', block, true);
+    document.addEventListener('contextmenu', (e) => e.preventDefault(), true);
+    setInterval(() => {
+      const open = (window.outerWidth - window.innerWidth > 160) ||
+                   (window.outerHeight - window.innerHeight > 160);
+      if (open) document.body.classList.add('devtools-blocked');
+      else document.body.classList.remove('devtools-blocked');
+    }, 800);
+  })();
+
   const THEME_KEY = 'donghua-tracker-theme';
   const VIEW_KEY = 'donghua-tracker-view';
   let viewMode = localStorage.getItem(VIEW_KEY) || 'table';

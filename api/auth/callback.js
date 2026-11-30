@@ -1,10 +1,10 @@
 const { parseCookies, sign, setCookie, clearCookie } = require('../../lib/auth');
 
 const CLIENT_ID = '1575860393132171344';
-const REDIRECT_URI = process.env.DISCORD_REDIRECT_URI || 'https://dh.rstudiolab.tech/callback';
 
 module.exports = async function handler(req, res) {
-  const url = new URL(req.url, 'https://dh.rstudiolab.tech');
+  const REDIRECT_URI = 'https://' + String(req.headers.host || 'dh.rstudiolab.tech') + '/callback';
+  const url = new URL(req.url, 'https://' + String(req.headers.host || 'dh.rstudiolab.tech'));
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const cookies = parseCookies(req.headers.cookie);

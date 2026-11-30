@@ -1116,7 +1116,7 @@
   const API_URL = '/api/donghua';
   const useApi = () => location.protocol !== 'file:';
   const DISCORD_CLIENT_ID = '1575860393132171344';
-  const DISCORD_REDIRECT_URI = 'https://dh.rstudiolab.tech/callback';
+  const DISCORD_REDIRECT_URI = location.origin + '/callback';
   let discordUser = null;
 
   function loginDiscord() {

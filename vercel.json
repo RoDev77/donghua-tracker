@@ -2,6 +2,8 @@
   "rewrites": [
     { "source": "/callback", "destination": "/api/auth/callback" }
   ],
+  "cleanUrls": false,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/api/(.*)",

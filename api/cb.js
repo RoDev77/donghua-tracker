@@ -2,6 +2,13 @@ const { parseCookies, sign, setCookie, clearCookie } = require('../lib/auth');
 
 const CLIENT_ID = '1575860393132171344';
 
+function respond(res, url) {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mengalihkan…</title></head><body><p>Mengalihkan…</p><script>location.replace(' + JSON.stringify(url) + ');</script></body></html>');
+}
+
 module.exports = async function handler(req, res) {
   const host = String(req.headers.host || 'dh.rstudiolab.tech');
   const REDIRECT_URI = 'https://' + host + '/api/cb';
@@ -12,8 +19,7 @@ module.exports = async function handler(req, res) {
 
   const fail = (msg) => {
     clearCookie(res, 'discord_oauth_state');
-    res.writeHead(302, { Location: '/?login_error=' + encodeURIComponent(msg) });
-    res.end();
+    respond(res, '/?login_error=' + encodeURIComponent(msg));
   };
 
   if (!code || !state || state !== cookies.discord_oauth_state) return fail('invalid_state');
@@ -72,8 +78,7 @@ module.exports = async function handler(req, res) {
 
     setCookie(res, 'dh_session', sign(payload), 7 * 24 * 60 * 60);
     clearCookie(res, 'discord_oauth_state');
-    res.writeHead(302, { Location: '/' });
-    res.end();
+    respond(res, '/');
   } catch (e) {
     fail('server_error');
   }

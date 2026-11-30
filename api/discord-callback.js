@@ -1,10 +1,11 @@
-const { parseCookies, sign, setCookie, clearCookie } = require('../../lib/auth');
+const { parseCookies, sign, setCookie, clearCookie } = require('../lib/auth');
 
 const CLIENT_ID = '1575860393132171344';
 
 module.exports = async function handler(req, res) {
-  const REDIRECT_URI = 'https://' + String(req.headers.host || 'dh.rstudiolab.tech') + '/callback';
-  const url = new URL(req.url, 'https://' + String(req.headers.host || 'dh.rstudiolab.tech'));
+  const host = String(req.headers.host || 'dh.rstudiolab.tech');
+  const REDIRECT_URI = 'https://' + host + '/api/discord-callback';
+  const url = new URL(req.url, 'https://' + host);
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const cookies = parseCookies(req.headers.cookie);
@@ -50,7 +51,7 @@ module.exports = async function handler(req, res) {
       loginAt: Date.now(),
       exp: Date.now() + 7 * 24 * 60 * 60 * 1000
     };
-    // Simpan profil publik agar user lain bisa mencari/melihat jurnalnya.
+
     try {
       const admin = require('firebase-admin/app');
       const firestore = require('firebase-admin/firestore');

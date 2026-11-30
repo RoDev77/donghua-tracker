@@ -1,18 +1,9 @@
 {
-  "rewrites": [
-    { "source": "/callback", "destination": "/api/auth/callback" }
-  ],
   "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
     {
       "source": "/api/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store, max-age=0" }
-      ]
-    },
-    {
-      "source": "/callback",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, max-age=0" }
       ]

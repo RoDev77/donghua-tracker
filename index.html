@@ -1182,6 +1182,7 @@
     'Pengguna ini belum punya data donghua.': 'This user has no donghua data yet.',
     'Belum ada aktivitas.': 'No activity yet.',
     'Favorit': 'Favorites',
+    'Aktivitas': 'Activity',
     'Aktivitas terakhir': 'Recent activity',
     'Diperbarui otomatis': 'Updated automatically',
     'Klik untuk lihat di daftar ↗': 'Click to view in the list ↗',
@@ -1226,14 +1227,24 @@
 
   function applyLang() {
     document.title = lang === 'en' ? 'Donghua History — Watch History' : 'Donghua History — Riwayat Menonton';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (p && p.closest('script, style')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.__orig === undefined) node.__orig = node.nodeValue;
+      const orig = node.__orig;
+      const key = orig.trim();
+      if (lang === 'en' && DICT[key]) node.nodeValue = orig.replace(key, DICT[key]);
+      else if (lang === 'id') node.nodeValue = orig;
+    }
     document.querySelectorAll('body *').forEach(el => {
       if (el.closest('script, style')) return;
-      if (el.children.length === 0) {
-        if (el.dataset.orig === undefined) el.dataset.orig = el.textContent;
-        const orig = el.dataset.orig.trim();
-        if (lang === 'en' && DICT[orig]) el.textContent = el.textContent.replace(orig, DICT[orig]);
-        else if (lang === 'id') el.textContent = el.dataset.orig;
-      }
       ['placeholder', 'title'].forEach(attr => {
         const key = 'orig' + attr.charAt(0).toUpperCase() + attr.slice(1);
         const val = el.getAttribute(attr);
@@ -1361,7 +1372,7 @@
     $('profileId').textContent = u.id || '-';
     $('profileLink').href = u.id ? 'https://discord.com/users/' + u.id : '#';
     $('profileSince').textContent = u.loginAt
-      ? 'Login terakhir: ' + new Date(u.loginAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+      ? (lang === 'en' ? 'Last login: ' : 'Login terakhir: ') + new Date(u.loginAt).toLocaleString(lang === 'en' ? 'en-US' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' })
       : '';
     const ongoing = data.filter(d => d.status === 'Ongoing').length;
     const completed = data.filter(d => d.status === 'Completed').length;
@@ -1376,6 +1387,7 @@
     $('profileTheme').checked = document.documentElement.dataset.theme === 'light';
     $('profileCardView').checked = viewMode === 'card';
     openModal('profileModal');
+    applyLang();
   }
 
   async function copyDiscordId() {
@@ -1407,6 +1419,7 @@
     const q = $('userSearchInput').value.trim();
     if (!q) {
       $('userResults').innerHTML = '<div class="public-empty">Ketik username atau nama untuk mencari pengguna…</div>';
+      applyLang();
       return;
     }
     try {
@@ -1425,6 +1438,7 @@
     } catch (e) {
       $('userResults').innerHTML = '<div class="public-empty">Gagal mencari pengguna.</div>';
     }
+    applyLang();
   }
 
   async function viewUserProfile(uid) {
@@ -1452,6 +1466,7 @@
         : '<div class="public-empty">Pengguna ini belum punya data donghua.</div>';
       closeModal('userSearchModal');
       openModal('publicProfileModal');
+      applyLang();
     } catch (e) {
       toast('⚠️ Gagal memuat profil pengguna');
     }
@@ -1600,8 +1615,14 @@
     const arr = loadActivity();
     $('activityCount').textContent = arr.length ? '(' + arr.length + ')' : '';
     $('activityList').innerHTML = arr.length
-      ? arr.slice(0, 8).map(a => `<div class="activity-item"><time>${new Date(a.ts).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</time><span>${esc(a.icon)} ${esc(a.text)}</span></div>`).join('')
+      ? arr.slice(0, 8).map(a => {
+        const text = lang === 'en'
+          ? a.text.replace(/^Tambah /, 'Added ').replace(/^Update /, 'Updated ').replace(/^Hapus /, 'Deleted ')
+          : a.text;
+        return `<div class="activity-item"><time>${new Date(a.ts).toLocaleString(lang === 'en' ? 'en-US' : 'id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</time><span>${esc(a.icon)} ${esc(text)}</span></div>`;
+      }).join('')
       : '<div class="activity-empty">Belum ada aktivitas.</div>';
+    applyLang();
   }
 
   function clearActivity() {
@@ -1811,8 +1832,10 @@
   }
 
   function openForm(id = null) {
-    $('formTitle').textContent = id ? 'Edit Donghua' : 'Tambah Donghua';
-    $('saveBtn').textContent = id ? '💾 Perbarui' : '💾 Simpan';
+    $('formTitle').textContent = id ? 'Edit Donghua' : (lang === 'en' ? 'Add Donghua' : 'Tambah Donghua');
+    $('saveBtn').textContent = id
+      ? (lang === 'en' ? '💾 Update' : '💾 Perbarui')
+      : (lang === 'en' ? '💾 Save' : '💾 Simpan');
     if (id) {
       const d = data.find(x => x.id === id);
       if (!d) { toast('⚠️ Data tidak ditemukan, muat ulang halaman'); return; }
@@ -1835,6 +1858,7 @@
       $('sering').checked = false;
     }
     openModal('formModal');
+    applyLang();
     setTimeout(() => $('judul').focus(), 50);
   }
 
@@ -1925,7 +1949,9 @@
     const d = data.find(x => x.id === id);
     if (!d) { toast('⚠️ Data tidak ditemukan, muat ulang halaman'); return; }
     deleteId = id;
-    $('confirmText').textContent = `Yakin hapus "${d.judul}" dari daftar?`;
+    $('confirmText').textContent = lang === 'en'
+      ? `Delete "${d.judul}" from the list? This cannot be undone.`
+      : `Yakin hapus "${d.judul}" dari daftar?`;
     openModal('confirmModal');
   }
 

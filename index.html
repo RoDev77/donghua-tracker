@@ -949,6 +949,13 @@
       <div class="profile-stats" id="profileStats"></div>
       <div class="profile-section-title">Preferensi</div>
       <div class="profile-prefs">
+        <label class="check-label">
+          <select id="langSelect" onchange="setLang(this.value)" style="width:auto;padding:6px 10px;font-size:12px">
+            <option value="en">English</option>
+            <option value="id">Bahasa Indonesia</option>
+          </select>
+          <span>Language / Bahasa</span>
+        </label>
         <label class="check-label"><input type="checkbox" id="profileTheme" onchange="profileToggleTheme()" /> Tema terang</label>
         <label class="check-label"><input type="checkbox" id="profileCardView" onchange="profileToggleView()" /> Tampilan kartu sebagai default</label>
       </div>
@@ -1063,6 +1070,197 @@
   ];
 
   const $ = id => document.getElementById(id);
+
+  // ─── Internationalization (English default) ───
+  const LANG_KEY = 'donghua-tracker-lang';
+  let lang = localStorage.getItem(LANG_KEY) || 'en';
+
+  const DICT = {
+    'Donghua History — Riwayat Menonton': 'Donghua History — Watch History',
+    'Catat riwayat menonton donghua favoritmu dalam satu tempat.': 'Keep track of your favorite donghua watch history in one place.',
+    '🔐 Login Discord': '🔐 Login with Discord',
+    '🔍 Cari User': '🔍 Find User',
+    '＋ Tambah Donghua': '＋ Add Donghua',
+    'Total Donghua': 'Total Donghua',
+    'Hiatus / Libur': 'Hiatus / Break',
+    'Total episode tercatat': 'Total episodes tracked',
+    'Rata-rata episode': 'Average episode',
+    'Episode tertinggi': 'Highest episode',
+    '📊 Distribusi Status': '📊 Status Distribution',
+    '🔥 Sedang Ramai': '🔥 Trending Now',
+    'Akhir-akhir Ini Sering Ditonton': 'Frequently Watched Lately',
+    'Cari judul atau platform...': 'Search title or platform...',
+    'Semua Status': 'All Statuses',
+    'Semua Hari': 'All Days',
+    'Senin': 'Monday', 'Selasa': 'Tuesday', 'Rabu': 'Wednesday',
+    'Kamis': 'Thursday', 'Jumat': 'Friday', 'Sabtu': 'Saturday', 'Minggu': 'Sunday',
+    'Kosong': 'None', 'Tidak pasti': 'Uncertain', '- Pilih Hari -': '- Select Day -',
+    'Libur': 'Break',
+    'Urutkan': 'Sort by',
+    'Urutan asli': 'Default order',
+    'Judul A–Z': 'Title A–Z',
+    'Episode terbesar': 'Highest episode',
+    'Episode terkecil': 'Lowest episode',
+    'Berdasarkan status': 'By status',
+    'Berdasarkan hari': 'By day',
+    'Tampilan tabel': 'Table view',
+    '▤ Tabel': '▤ Table',
+    'Tampilan kartu': 'Card view',
+    '▦ Kartu': '▦ Cards',
+    'Pilih donghua acak': 'Pick a random donghua',
+    '🎲 Pilihkan': '🎲 Pick One',
+    'Judul': 'Title',
+    'Hari Update': 'Update Day',
+    'Ep. Terakhir': 'Last Ep.',
+    'Lanjut Ep.': 'Next Ep.',
+    'Season': 'Season',
+    'Status': 'Status',
+    'Nonton Via': 'Watched On',
+    'Aksi': 'Actions',
+    'Belum ada data': 'No data yet',
+    'Tambah donghua pertama untuk mulai mencatat riwayat menontonmu.': 'Add your first donghua to start tracking your watch history.',
+    '✦ Private Journal': '✦ Private Journal',
+    'Selamat datang kembali di': 'Welcome back to your',
+    'jurnal donghua kamu.': 'donghua journal.',
+    'Semua riwayat menonton tersimpan di akun Discord kamu. Masuk untuk melihat, mengedit, dan menandai episode.': 'All watch history is stored in your Discord account. Sign in to view, edit, and mark episodes.',
+    '🔒 Data privat': '🔒 Private data',
+    '☁ Tersimpan di Firestore': '☁ Stored in Firestore',
+    '🎨 Cover tiap judul': '🎨 Cover for every title',
+    'Bersihkan log': 'Clear log',
+    'Data tersimpan di akun Discordmu.': 'Data is stored in your Discord account.',
+    'Data tersimpan otomatis di browser ini.': 'Data is saved automatically in this browser.',
+    'Kembali ke atas': 'Back to top',
+    '✦ Edit Data': '✦ Edit Data',
+    'Tambah Donghua': 'Add Donghua',
+    'Edit Donghua': 'Edit Donghua',
+    'Isi detail riwayat menontonmu.': 'Fill in your watch history details.',
+    'Judul Donghua': 'Donghua Title',
+    'Contoh: Renegade Immortal': 'e.g. Renegade Immortal',
+    'Judul Lain': 'Alternate Title',
+    '(judul alternatif / judul komik / judul WeTV)': '(alternate / comic / WeTV title)',
+    'Contoh: 仙逆 / Renegade Immortal (WeTV)': 'e.g. 仙逆 / Renegade Immortal (WeTV)',
+    'Episode Terakhir Nonton': 'Last Watched Episode',
+    'Contoh: 26': 'e.g. 26',
+    'Lanjut Episode': 'Next Episode',
+    '(isi apa adanya; auto +1 jika angka)': '(enter as-is; auto +1 for numbers)',
+    'Contoh: 27': 'e.g. 27',
+    'Contoh: Season 1': 'e.g. Season 1',
+    'Contoh: Bilibili, WeTV, YouTube...': 'e.g. Bilibili, WeTV, YouTube...',
+    'Tampilkan di': 'Show in',
+    '„Akhir-akhir Ini Sering Ditonton”': '"Frequently Watched Lately"',
+    'Batal': 'Cancel',
+    '💾 Simpan': '💾 Save',
+    '💾 Perbarui': '💾 Update',
+    '✦ Jelajahi Komunitas': '✦ Explore Community',
+    'Cari Pengguna': 'Find Users',
+    'Lihat jurnal menonton donghua pengguna lain.': "See other users' donghua watch journals.",
+    'Cari username atau nama...': 'Search username or name...',
+    '✦ Jurnal Pengguna': '✦ User Journal',
+    '← Kembali ke pencarian': '← Back to search',
+    '⧉ Salin ID': '⧉ Copy ID',
+    '↗ Profil Discord': '↗ Discord Profile',
+    'Preferensi': 'Preferences',
+    'Tema terang': 'Light theme',
+    'Tampilan kartu sebagai default': 'Card view as default',
+    '⬇ Ekspor data': '⬇ Export data',
+    '⬆ Impor data': '⬆ Import data',
+    '🚪 Keluar': '🚪 Log out',
+    'Hapus data ini?': 'Delete this entry?',
+    'Data yang dihapus tidak bisa dikembalikan.': 'This cannot be undone.',
+    '🗑 Hapus': '🗑 Delete',
+    'DevTools tidak diizinkan': 'DevTools are not allowed',
+    'Jurnal ini bersifat privat. Silakan tutuh Console/F12 lalu muat ulang halaman.': 'This journal is private. Please close Console/F12 and reload the page.',
+    'Muat ulang': 'Reload',
+    'Ketik username atau nama untuk mencari pengguna…': 'Type a username or name to search for users…',
+    'Tidak ada pengguna ditemukan.': 'No users found.',
+    'Gagal mencari pengguna.': 'Failed to search users.',
+    'Lihat →': 'View →',
+    'Pengguna ini belum punya data donghua.': 'This user has no donghua data yet.',
+    'Belum ada aktivitas.': 'No activity yet.',
+    'Favorit': 'Favorites',
+    'Aktivitas terakhir': 'Recent activity',
+    'Diperbarui otomatis': 'Updated automatically',
+    'Klik untuk lihat di daftar ↗': 'Click to view in the list ↗',
+    'Judul lain:': 'Alternate title:',
+    'Tandai sudah nonton (ep +1)': 'Mark as watched (ep +1)',
+    'Tandai sudah nonton': 'Mark as watched',
+    'Batalkan tanda END': 'Remove END mark',
+    'Tandai tamat / selesai ditonton': 'Mark as finished / END',
+    'Edit': 'Edit',
+    'Hapus': 'Delete',
+    'Semua': 'All'
+  };
+
+  const TOAST_DICT = {
+    '✅ Data berhasil diperbarui': '✅ Data updated',
+    '✅ Donghua berhasil ditambahkan': '✅ Donghua added',
+    '⚠️ Data tidak ditemukan, muat ulang halaman': '⚠️ Data not found, reload the page',
+    '▶ Ditandai selesai: Episode ': '▶ Marked as watched: Episode ',
+    '🏁 Ditandai tamat / selesai ditonton': '🏁 Marked as finished / END',
+    '↩️ Tanda END dibatalkan': '↩️ END mark removed',
+    '🏁 Episode sudah ditandai [END]': '🏁 Episode is already marked [END]',
+    '✏️ Episode bukan angka — edit manual saja': '✏️ Episode is not a number — edit manually',
+    '🗑 Data dihapus': '🗑 Data deleted',
+    '🧹 Log aktivitas dibersihkan': '🧹 Activity log cleared',
+    '⬇ Data diekspor': '⬇ Data exported',
+    '⬆ Data berhasil diimpor': '⬆ Data imported',
+    '❌ File JSON tidak valid': '❌ Invalid JSON file',
+    '🎲 Pilihan hari ini: ': '🎲 Today\'s pick: ',
+    '⚠️ Tidak ada donghua Ongoing': '⚠️ No Ongoing donghua',
+    '⧉ ID Discord disalin': '⧉ Discord ID copied',
+    '⚠️ Gagal menyalin ID': '⚠️ Failed to copy ID',
+    '⚠️ Gagal memuat data dari Firestore': '⚠️ Failed to load data from Firestore',
+    '❌ Gagal menyimpan ke Firestore': '❌ Failed to save to Firestore',
+    '👋 Berhasil keluar': '👋 Logged out',
+    '⚠️ Gagal memuat profil pengguna': '⚠️ Failed to load user profile'
+  };
+
+  function tr(text) {
+    if (lang === 'en') return TOAST_DICT[text] || text;
+    return text;
+  }
+
+  function applyLang() {
+    document.title = lang === 'en' ? 'Donghua History — Watch History' : 'Donghua History — Riwayat Menonton';
+    document.querySelectorAll('body *').forEach(el => {
+      if (el.closest('script, style')) return;
+      if (el.children.length === 0) {
+        if (el.dataset.orig === undefined) el.dataset.orig = el.textContent;
+        const orig = el.dataset.orig.trim();
+        if (lang === 'en' && DICT[orig]) el.textContent = el.textContent.replace(orig, DICT[orig]);
+        else if (lang === 'id') el.textContent = el.dataset.orig;
+      }
+      ['placeholder', 'title'].forEach(attr => {
+        const key = 'orig' + attr.charAt(0).toUpperCase() + attr.slice(1);
+        const val = el.getAttribute(attr);
+        if (val === null) return;
+        if (el.dataset[key] === undefined) el.dataset[key] = val;
+        if (lang === 'en' && DICT[val]) el.setAttribute(attr, DICT[val]);
+        else if (lang === 'id') el.setAttribute(attr, el.dataset[key]);
+      });
+    });
+    if (typeof data !== 'undefined') {
+      const hc = $('heroCount');
+      if (hc) hc.textContent = lang === 'en' ? `✦ ${data.length} titles tracked` : `✦ ${data.length} judul terlacak`;
+      const fc = $('featuredCount');
+      if (fc) fc.textContent = lang === 'en' ? `${data.filter(d => d.seringDitonton).length} titles` : `${data.filter(d => d.seringDitonton).length} judul`;
+      const ci = $('countInfo');
+      if (ci) {
+        const m = ci.textContent.match(/(\d+)\s+dari\s+(\d+)\s+data/);
+        if (m) ci.textContent = lang === 'en' ? `${m[1]} of ${m[2]} entries` : ci.textContent;
+      }
+      const sel = $('langSelect');
+      if (sel) sel.value = lang;
+    }
+  }
+
+  function setLang(value) {
+    lang = value;
+    localStorage.setItem(LANG_KEY, value);
+    applyLang();
+    if (typeof render === 'function') render();
+    setTimeout(applyLang, 0);
+  }
 
   // Proteksi DevTools: blokir shortcut & context menu, dan tutup konten saat DevTools terbuka.
   (function guardDevTools() {
@@ -1348,7 +1546,7 @@
   }
   function toast(msg) {
     const t = $('toast');
-    t.textContent = msg;
+    t.textContent = tr(msg);
     t.classList.add('show');
     clearTimeout(t._t);
     t._t = setTimeout(() => t.classList.remove('show'), 2400);
@@ -1605,6 +1803,7 @@
     $('emptyState').style.display = filtered.length ? 'none' : 'block';
     document.querySelector('.table-scroll').style.display = filtered.length ? 'block' : 'none';
     $('cardGrid').style.display = filtered.length ? '' : 'none';
+    applyLang();
   }
 
   function openForm(id = null) {
@@ -1776,6 +1975,7 @@
   }
 
   applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+  applyLang();
   (async () => {
     await checkDiscord();
     if (!(useApi() && !discordUser)) await load();
